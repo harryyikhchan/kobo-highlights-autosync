@@ -1,0 +1,7 @@
+config.json
+state.json
+sync.log
+kobo-sync-host
+*.so
+plugin.moc
+.DS_Store

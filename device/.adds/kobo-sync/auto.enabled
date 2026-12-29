@@ -1,0 +1,3 @@
+Autosync opt-in marker. Delete this file (or create auto.disabled
+next to it) to stop automatic sync; manual Sync Highlights keeps
+working either way.
