@@ -13,14 +13,18 @@ Wi-Fi 時，自動把劃線和筆記送進你自己的 Google Sheet，不用插�
 ```
 Kobo（自動觸發或手動一按）──Wi-Fi──▶ Apps Script ──▶ Google Sheet「Inbox」
                                                               │
-                                              你自己的整理步驟 ▼
-                                                   Notion／其他工具
+                                    ┌─────────────────────────┤
+                                    ▼（預設）                  ▼（進階，可選）
+                              Muse 讀 inbox、          Apps Script 直接
+                              分類加標籤、寫入 Notion      轉送到 Notion
 ```
 
 這是**自架**工具：Sheet 和 Apps Script 都是你自己的，資料不經過
-作者的伺服器。Sheet 是終點；之後把劃線整理進 Notion 是你自己的
-步驟（手動、自己的 script，或 AI 工具都可以），本 repo 不包含
-那一部分。
+作者的伺服器。劃線先落入 Sheet inbox（去重後才算收到），之後
+導入 Notion 有兩條路：預設用 Muse（會幫你分類、加主題標籤、
+重溫，不只是搬運），或者進階的 Apps Script 直接轉送（不經 AI，
+純搬運）。兩條都不用改 Kobo 上的任何東西，見下面
+「如何導入 Notion」。
 
 GitHub：<https://github.com/harryyikhchan/kobo-highlights-autosync>
 
@@ -39,6 +43,9 @@ GitHub：<https://github.com/harryyikhchan/kobo-highlights-autosync>
 - **裝置上沒有 Notion token，也沒有你的 Google 帳戶憑證。**
   Kobo 上只放一把「只能上傳」的 secret：就算洩漏，別人最多往你的
   Sheet inbox 塞垃圾列，進不了你的 Notion 或 Google 帳戶。
+  導入 Notion 的兩條路都一樣：Notion token 永遠不放上裝置，也
+  永遠不要交給作者。Muse 路由的授權由 Muse 的 connector 處理；
+  Apps Script 路由的 token 只存在你自己的 Script Properties。
 - **secret 由 Apps Script 的 `setup()` 在 Google 伺服器上生成**，
   不經人手搬運；Apps Script 只儲存它的 SHA-256 hash，不存原文，
   就算有人看到 Script Properties 也還原不了。`setup()` 只會在
@@ -114,18 +121,73 @@ GitHub：<https://github.com/harryyikhchan/kobo-highlights-autosync>
 3. 之後接上面第 2 步部署並執行 `setup()`（secret 由 Apps Script
    生成，不用自己想），第 3 步 USB 複製。
 
-## 之後怎麼整理進 Notion？
+## 如何導入 Notion（Getting highlights into Notion）
 
-Sheet inbox 是這個工具的終點。每一列是一條劃線，包含書名、作者、
-章節、劃線文字、你的筆記和日期，`processed` 欄位留給你標記
-處理狀態。你可以：
+劃線先落入 Sheet inbox：每一列是一條劃線，包含書名、作者、章節、
+劃線文字、你的筆記和日期，`processed` 欄位標記是否已導入。
+下面兩條路任選其一（也可以都不選，手動複製）；Kobo 那邊完全
+不用改，3 步安裝照舊。
 
-- 手動把劃線複製進 Notion；
-- 寫自己的 script 讀 Sheet、寫 Notion；
-- 用 AI 工具定期讀 inbox、分類、寫入你的筆記系統。
+### 方法一（預設，推薦）：用 Muse 導入
 
-作者自己的做法是最後一種，但那部分不在本 repo 內，也不保證
-適用於你的 Notion 結構。
+作者自己的做法。Muse 不只是搬運：它會讀未處理的劃線、按主題
+分類加標籤、寫入 Notion，之後還可以幫你重溫和整理——這是
+script 轉送做不到的部分。
+
+1. 在 Muse 連接你的 **Notion** 和 **Google Sheets**（Muse 的
+   connector 設定裡授權；Notion token 由 Muse connector 處理，
+   不用貼給任何人，也不用放上 Kobo）。
+2. 在 Notion 準備一個放劃線的 database（欄位隨你喜歡，例如書名、
+   作者、劃線、筆記、主題標籤 Tags、`bookmark_id`／`dedupe_key`
+   用來去重）。
+3. 把下面這段貼給 Muse，把括號換成你自己的 Sheet 和 database
+   名稱：
+
+> 請把我 Google Sheet「（你的 Sheet 名稱）」Inbox 分頁裡
+> `processed` 不是 TRUE 的劃線，導入 Notion database
+> 「（你的 database 名稱）」：每條劃線一頁，保留書名、作者、
+> 章節、劃線原文和我的筆記，並按內容加主題標籤（Tags）。
+> 寫入前先用 `bookmark_id`／`dedupe_key` 檢查 Notion 是否已有
+> 同一條，已有就跳過，不要重複建立。全部寫入並逐條核對成功
+> 之後，才把 Sheet 裡對應列的 `processed` 改成 TRUE；失敗的列
+> 保持未處理，並告訴我哪幾列失敗、原因是什麼。
+
+4. （可選）想全自動：在 Muse 設定每日定時檢查，用同一段
+   指示，讓它每天自己讀 inbox、導入、標記，你只看結果。
+
+### 方法二（進階）：Apps Script 直接轉送
+
+不想用 AI、只想純搬運的話，Apps Script 可以在劃線落入 Sheet
+之後，直接轉送到你的 Notion database。預設關閉，不設定就完全
+維持原本的 Sheet-only 行為。
+
+1. 到 [notion.so/my-integrations](https://www.notion.so/my-integrations)
+   建立一個 internal integration，複製它的
+   Internal Integration Secret。
+2. 在 Notion 打開你的 database：「⋯」→ Connections，把剛建立的
+   integration 加進去。**少了這一步，API 會回 404。**
+3. 確認 database 有這些欄位（名稱大小寫要完全一致，詳細說明在
+   [`apps-script/Code.gs`](apps-script/Code.gs) 檔案開頭）：
+   `Name`（Title）、`Book`、`Author`、`Chapter`、`Highlight`、
+   `Note`、`Bookmark ID`、`Dedupe Key`、`Type`（以上 Rich text）、
+   `Date Created`、`Date Modified`（Date）。可加 `Tags`
+   （Multi-select）留給自己或 AI 之後分類；script 不會填它。
+4. 回到 Sheet：「Kobo Sync」選單 →
+   「Setup Notion forwarding (advanced, optional)」，按提示貼上
+   token 和 database ID（貼整個 database 網址也可以）。
+   兩者只儲存在你自己的 Script Properties，永遠不上 Kobo，
+   也不要交給作者。
+5. 之後新劃線會先落 Sheet、去重，再轉送 Notion；只有 Notion
+   確認成功（或發現同一 `dedupe_key` 已存在）才標記
+   `processed = TRUE`。轉送失敗的列留在 Sheet 未處理，修好後用
+   選單「Retry unprocessed rows → Notion」補送——補送前會先查
+   `Dedupe Key`，不會在 Notion 建重複頁。想關閉就用
+   「Clear Notion config」，即刻回到 Sheet-only。
+
+常見錯誤：**401** = token 錯誤或已被撤銷，重新建立後再跑
+`setupNotion()`；**404** = database ID 錯誤，或 integration
+未連接到該 database（上面第 2 步）；**400** = 欄位名稱／類型
+與上面清單不一致。
 
 ## 暫停與移除
 
@@ -170,7 +232,14 @@ Kobo 的 firmware 更新可能會清除 NickelMenu 和自動同步插件，
   換掉它，你的 Kobo 不受影響。真的要換才執行 `resetSecret()`。
 - **重複劃線**：不會。裝置只在 inbox 確認收到後才標記已送出，
   inbox 端也用 `dedupe_key` 去重；改過的筆記會以新列再送一次，
-  舊列保留。
+  舊列保留。Apps Script 轉送 Notion 前也會先查 `Dedupe Key`，
+  補送不會建重複頁。
+- **劃線進了 Sheet 但沒進 Notion**（只限方法二）：看該列
+  `processed` 是否仍是 FALSE——是的話代表轉送未成功，劃線沒有
+  遺失。401 查 token、404 查 database ID 和 integration 連接、
+  400 查欄位名稱（見「如何導入 Notion」方法二），修好後用
+  「Retry unprocessed rows → Notion」補送。用方法一的話，
+  檢查 Muse 的 Notion／Google Sheets 連接是否還在。
 
 ## 從原始碼建置
 
@@ -178,7 +247,9 @@ Kobo 的 firmware 更新可能會清除 NickelMenu 和自動同步插件，
   靜態 binary 到 `device/.adds/kobo-sync/`）。
 - 自動同步插件（C++/Qt6）：`src/plugin/build.sh`（需要 Docker 或
   Podman，使用 digest 鎖定的 kobuild Qt6 SDK）。
-- 本地測試：`tests/run_tests.sh`（先建置 host binary；不連網路）。
+- 本地測試：`tests/run_tests.sh`（先建置 host binary；不連網路）；
+  Apps Script mock 測試：`node tests/apps_script_mock_test.js`
+  （轉送、去重、補送、secret 相容；不連網路）。
 
 ## 授權
 
@@ -198,15 +269,21 @@ and nothing to remember to tap.
 ```
 Kobo (auto-triggered or one manual tap) ──Wi-Fi──▶ Apps Script ──▶ Google Sheet "Inbox"
                                                                         │
-                                                    your own next step ▼
-                                                             Notion / other tools
+                                                  ┌─────────────────────┤
+                                                  ▼ (default)           ▼ (advanced, optional)
+                                            Muse reads the      Apps Script forwards
+                                            inbox, tags by        straight to Notion
+                                            theme, writes Notion
 ```
 
 This is a **self-hosted** tool: the Sheet and the Apps Script are
-yours, and your data never passes through the author's server. The
-Sheet is the endpoint; getting highlights from there into Notion is
-your own step (by hand, with your own script, or with an AI tool),
-and that part is not included in this repo.
+yours, and your data never passes through the author's server.
+Highlights land in the Sheet inbox first (deduped before they're
+acknowledged), then there are two ways into Notion: the default Muse
+route (it classifies, adds theme tags, and helps you revisit — more
+than just moving data), or the advanced Apps Script route (no AI,
+pure forwarding). Neither changes anything on the Kobo; see
+"Getting highlights into Notion" below.
 
 GitHub: <https://github.com/harryyikhchan/kobo-highlights-autosync>
 
@@ -227,7 +304,10 @@ GitHub: <https://github.com/harryyikhchan/kobo-highlights-autosync>
   credentials either.** The Kobo only holds an "upload-only" secret:
   even if it leaks, the worst anyone can do is stuff junk rows into
   your Sheet inbox — they can't get into your Notion or your Google
-  account.
+  account. Both Notion routes keep it that way: the token never goes
+  on the device and should never be given to the author. On the Muse
+  route it's handled by Muse's connector; on the Apps Script route it
+  lives only in your own Script Properties.
 - **The secret is generated by Apps Script's `setup()` on Google's
   server**, never carried around by hand. Apps Script stores only
   its SHA-256 hash, not the secret itself, so even someone who sees
@@ -314,20 +394,85 @@ can't be shown again (if you lose it, run `resetSecret()`).
 3. Continue with step 2 above (deploy, then run `setup()` — Apps
    Script generates the secret for you) and step 3 (USB copy).
 
-## How do I get highlights into Notion afterwards?
+## Getting highlights into Notion
 
-The Sheet inbox is where this tool ends. Each row is one highlight,
+Highlights land in the Sheet inbox first: each row is one highlight,
 with book title, author, chapter, highlighted text, your note, and
-dates; the `processed` column is there for you to mark what's been
-handled. You can:
+dates, and the `processed` column marks what's been imported. Pick
+either route below (or neither, and copy by hand); nothing on the
+Kobo changes, and the 3-step install stays as it is.
 
-- copy highlights into Notion by hand;
-- write your own script that reads the Sheet and writes to Notion;
-- use an AI tool to periodically read the inbox, sort highlights by
-  theme, and write them into your note system.
+### Route 1 (default, recommended): import with Muse
 
-The author does the last one, but that part isn't in this repo and
-isn't guaranteed to fit your Notion structure.
+This is what the author does. Muse does more than move data: it
+reads the unprocessed highlights, classifies them with theme tags,
+writes them to Notion, and can help you revisit and organise them
+afterwards — the part a forwarding script can't do.
+
+1. Connect your **Notion** and **Google Sheets** in Muse (authorize
+   them in Muse's connector settings; the Notion token is handled by
+   the Muse connector — don't paste it to anyone, and it never goes
+   on the Kobo).
+2. Prepare a Notion database for highlights (fields are up to you —
+   e.g. book, author, highlight, note, theme Tags, and
+   `bookmark_id` / `dedupe_key` for dedupe).
+3. Paste this prompt to Muse, replacing the brackets with your own
+   Sheet and database names:
+
+> Please import the highlights in the "Inbox" tab of my Google Sheet
+> "(your Sheet name)" where `processed` is not TRUE into my Notion
+> database "(your database name)": one page per highlight, keeping
+> the book title, author, chapter, the highlighted text verbatim, and
+> my note, and add theme tags (Tags) based on the content. Before
+> writing, check Notion by `bookmark_id` / `dedupe_key` and skip any
+> highlight that is already there — never create duplicates. Only
+> after every page is written and verified, set `processed` to TRUE
+> on the corresponding Sheet rows; leave failed rows unprocessed and
+> tell me which ones failed and why.
+
+4. (Optional) For full automation, set up a daily scheduled check in
+   Muse with the same instruction, so it reads the inbox, imports,
+   and marks rows processed on its own each day.
+
+### Route 2 (advanced): Apps Script forwards directly
+
+If you'd rather skip AI and just move data, Apps Script can forward
+each row to your Notion database right after it lands in the Sheet.
+It's off by default; without configuring it, behaviour is exactly
+the original Sheet-only flow.
+
+1. Create an internal integration at
+   [notion.so/my-integrations](https://www.notion.so/my-integrations)
+   and copy its Internal Integration Secret.
+2. In Notion, open your database: "..." → Connections, and add the
+   integration you just created. **Skip this and the API returns
+   404.**
+3. Make sure the database has these properties (names are
+   case-sensitive; full details in the header of
+   [`apps-script/Code.gs`](apps-script/Code.gs)): `Name` (Title),
+   `Book`, `Author`, `Chapter`, `Highlight`, `Note`, `Bookmark ID`,
+   `Dedupe Key`, `Type` (all Rich text), `Date Created`,
+   `Date Modified` (Date). You may add `Tags` (Multi-select) for
+   your own or an AI tool's later classification; the script leaves
+   it empty.
+4. Back in the Sheet: "Kobo Sync" menu → "Setup Notion forwarding
+   (advanced, optional)", and paste the token and database ID when
+   prompted (pasting the whole database URL works too). Both are
+   stored only in your own Script Properties — never on the Kobo,
+   and never give them to the author.
+5. From then on, new highlights land in the Sheet, get deduped, then
+   forward to Notion; `processed = TRUE` is set only after Notion
+   confirms success (or the same `dedupe_key` is found to already
+   exist). Rows that fail stay unprocessed in the Sheet — fix the
+   cause and use "Retry unprocessed rows → Notion" to send the
+   backlog; the retry checks `Dedupe Key` first, so it can't create
+   duplicate pages. "Clear Notion config" turns it off and returns
+   to Sheet-only immediately.
+
+Common errors: **401** = token wrong or revoked — recreate it and
+run `setupNotion()` again; **404** = wrong database ID, or the
+integration isn't connected to the database (step 2 above);
+**400** = a property name/type doesn't match the list above.
 
 ## Pausing and uninstalling
 
@@ -381,7 +526,17 @@ does not block or modify firmware updates.
 - **Duplicate highlights**: won't happen. The device only marks
   highlights as sent after the inbox confirms receipt, and the inbox
   dedupes by `dedupe_key`. An edited note is sent again as a new
-  row; the old row is kept.
+  row; the old row is kept. Apps Script forwarding also checks
+  `Dedupe Key` in Notion before creating, so retries can't duplicate
+  pages either.
+- **Highlights reach the Sheet but not Notion** (route 2 only):
+  check whether `processed` is still FALSE — if so, forwarding
+  hasn't succeeded yet and nothing is lost. 401 → check the token;
+  404 → check the database ID and the integration connection;
+  400 → check property names (see route 2 under "Getting highlights
+  into Notion"). Fix the cause, then "Retry unprocessed rows →
+  Notion". On route 1, check that Muse's Notion / Google Sheets
+  connections are still active.
 
 ## Building from source
 
@@ -390,7 +545,9 @@ does not block or modify firmware updates.
 - Autosync plugin (C++/Qt6): `src/plugin/build.sh` (needs Docker or
   Podman; uses a digest-pinned kobuild Qt6 SDK).
 - Local tests: `tests/run_tests.sh` (build the host binary first;
-  no network needed).
+  no network needed); Apps Script mock tests:
+  `node tests/apps_script_mock_test.js` (forwarding, dedupe, retry,
+  secret compatibility; no network).
 
 ## License
 
