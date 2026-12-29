@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kobo 劃線自動同步 — config.json 產生器 / Config generator</title>
+<style>
+  body{font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;max-width:680px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#1a1a1a}
+  h1{font-size:1.4rem} .lang{float:right} button{cursor:pointer}
+  label{display:block;font-weight:600;margin-top:1.2rem}
+  input[type=url]{width:100%;padding:.6rem;font-size:1rem;box-sizing:border-box}
+  .err{color:#b00020;min-height:1.4em}
+  .secret{font-family:ui-monospace,monospace;background:#f4f4f4;padding:.8rem;word-break:break-all;border-radius:6px}
+  .note{background:#fff8e1;border:1px solid #e6c200;padding:.8rem;border-radius:6px}
+  .primary{background:#1a1a1a;color:#fff;border:0;padding:.7rem 1.4rem;font-size:1rem;border-radius:6px;margin-top:1rem}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="lang"><button id="btn-zh" type="button">繁體中文</button> <button id="btn-en" type="button">English</button></div>
+
+<section id="zh">
+<h1>Kobo 劃線自動同步 — config.json 產生器</h1>
+<p class="note"><strong>全部在本機瀏覽器完成。</strong>這一頁不會把你的網址或
+secret 傳到任何伺服器（沒有任何網路請求）。secret 用瀏覽器的
+<code>crypto.getRandomValues</code> 隨機生成。</p>
+<ol>
+<li>先完成 README 第 1–2 步，拿到 Apps Script 的 <code>/exec</code> 網址。</li>
+<li>把網址貼在下面，按「生成」。</li>
+<li>把生成的 secret 貼進 Apps Script「專案設定 → 指令碼屬性」，
+名稱 <code>UPLOAD_SECRET</code>。</li>
+<li>下載 <code>config.json</code>，放進 Kobo 的 <code>.adds/kobo-sync/</code>。</li>
+</ol>
+<label for="url-zh">Apps Script /exec 網址</label>
+<input type="url" id="url-zh" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+<div class="err" id="err-zh"></div>
+<button class="primary" id="gen-zh" type="button">生成 secret 和 config.json</button>
+<div id="out-zh" hidden>
+  <label>你的 UPLOAD_SECRET（貼進 Apps Script 指令碼屬性）</label>
+  <div class="secret" id="secret-zh"></div>
+  <button id="copy-zh" type="button">複製 secret</button>
+  <button id="dl-zh" type="button">下載 config.json</button>
+  <p>下載後把 <code>config.json</code> 放進 Kobo 的
+  <code>.adds/kobo-sync/</code> 資料夾。不要把 secret 分享給別人；
+  遺失了就重新生成一組，兩邊一起換。</p>
+</div>
+<p><a href="https://github.com/harryyikhchan/kobo-highlights-autosync">回到 GitHub 教學</a></p>
+</section>
+
+<section id="en" hidden>
+<h1>Kobo Highlights Autosync — config.json generator</h1>
+<p class="note"><strong>Everything runs locally in your browser.</strong>
+This page never sends your URL or secret to any server (it makes no
+network requests at all). The secret is generated with the browser's
+<code>crypto.getRandomValues</code>.</p>
+<ol>
+<li>Finish steps 1–2 of the README and get your Apps Script
+<code>/exec</code> URL.</li>
+<li>Paste the URL below and click "Generate".</li>
+<li>Paste the generated secret into Apps Script "Project Settings →
+Script Properties" as <code>UPLOAD_SECRET</code>.</li>
+<li>Download <code>config.json</code> and put it in
+<code>.adds/kobo-sync/</code> on the Kobo.</li>
+</ol>
+<label for="url-en">Apps Script /exec URL</label>
+<input type="url" id="url-en" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+<div class="err" id="err-en"></div>
+<button class="primary" id="gen-en" type="button">Generate secret and config.json</button>
+<div id="out-en" hidden>
+  <label>Your UPLOAD_SECRET (paste into Apps Script Script Properties)</label>
+  <div class="secret" id="secret-en"></div>
+  <button id="copy-en" type="button">Copy secret</button>
+  <button id="dl-en" type="button">Download config.json</button>
+  <p>Put the downloaded <code>config.json</code> in
+  <code>.adds/kobo-sync/</code> on the Kobo. Don't share the secret;
+  if you lose it, generate a new one and update both sides.</p>
+</div>
+<p><a href="https://github.com/harryyikhchan/kobo-highlights-autosync">Back to the GitHub tutorial</a></p>
+</section>
+
+<script>
+"use strict";
+var state = { secret: "", config: null };
+function makeSecret() {
+  var bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, function (b) {
+    return b.toString(16).padStart(2, "0");
+  }).join("");
+}
+function validExecUrl(u) {
+  try {
+    var x = new URL(u.trim());
+    return x.protocol === "https:" &&
+      x.hostname === "script.google.com" &&
+      /^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(x.pathname);
+  } catch (e) { return false; }
+}
+function wire(lang, errMsg) {
+  document.getElementById("gen-" + lang).addEventListener("click", function () {
+    var url = document.getElementById("url-" + lang).value.trim();
+    var err = document.getElementById("err-" + lang);
+    if (!validExecUrl(url)) { err.textContent = errMsg; return; }
+    err.textContent = "";
+    state.secret = makeSecret();
+    state.config = {
+      db_path: "/mnt/onboard/.kobo/KoboReader.sqlite",
+      device_name: "Kobo Clara BW",
+      endpoint_url: url,
+      state_path: "/mnt/onboard/.adds/kobo-sync/state.json",
+      upload_secret: state.secret
+    };
+    document.getElementById("secret-" + lang).textContent = state.secret;
+    document.getElementById("out-" + lang).hidden = false;
+  });
+  document.getElementById("copy-" + lang).addEventListener("click", function () {
+    if (state.secret && navigator.clipboard) navigator.clipboard.writeText(state.secret);
+  });
+  document.getElementById("dl-" + lang).addEventListener("click", function () {
+    if (!state.config) return;
+    var blob = new Blob([JSON.stringify(state.config, null, 2) + "\n"],
+      { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "config.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+}
+wire("zh", "網址格式不對：應該是 https://script.google.com/macros/s/…/exec");
+wire("en", "That doesn't look right: it should be https://script.google.com/macros/s/…/exec");
+function show(lang) {
+  document.getElementById("zh").hidden = lang !== "zh";
+  document.getElementById("en").hidden = lang !== "en";
+  document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+}
+document.getElementById("btn-zh").addEventListener("click", function () { show("zh"); });
+document.getElementById("btn-en").addEventListener("click", function () { show("en"); });
+if (!/^zh/.test(navigator.language || "")) show("en");
+</script>
+</body>
+</html>

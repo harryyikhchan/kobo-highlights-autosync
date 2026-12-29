@@ -48,62 +48,59 @@ GitHub：<https://github.com/harryyikhchan/kobo-highlights-autosync>
   裝置，也不會強制開 Wi-Fi。
 - 原始碼全部在這個 repo，歡迎先看再裝。
 
-## 安裝教學
+## 安裝教學（4 步）
 
-### 第一步：建立你自己的 Sheet inbox（約 5 分鐘）
+### 第 1 步：複製範本 Sheet
 
-1. 建立一個 Google Sheet，例如取名「Kobo Highlights Inbox」。
-2. 選單「擴充功能 → Apps Script」，把編輯器裡的程式碼換成
-   本 repo 的 [`apps-script/Code.gs`](apps-script/Code.gs)。
-3. 左邊「專案設定 → 指令碼屬性」，新增屬性：
-   `UPLOAD_SECRET` = 一串你自己想的長隨機字串（這就是只能上傳的
-   secret，不要寫進程式碼，不要分享給別人）。
-4. 「部署 → 新增部署 → 網頁應用程式」：
-   - 執行身分：**我**
-   - 誰可以存取：**所有人**（Anyone）
-5. 複製部署給你的 `/exec` 網址，下一步要用。
-6. 用瀏覽器打開該網址，應該看到
-   `{"ok":true,"service":"kobo-highlights-inbox"}`。
-   如果看到 Google 登入頁，代表第 4 步的存取權沒設成「所有人」。
+打開範本複製連結：**TEMPLATE_COPY_LINK**（範本準備中；在連結出現前，
+請用附錄的手動方法建立 Sheet）。按「複製」，你自己的 Google Drive
+就會多一份連 Apps Script 一起複製好的 Sheet。
 
-### 第二步：安裝 NickelMenu（Qt6 fork）
+### 第 2 步：部署，複製網址
+
+在複製好的 Sheet 裡：「擴充功能 → Apps Script → 部署 → 新增部署 →
+網頁應用程式」，執行身分選**我**，誰可以存取選**所有人**（Anyone）。
+複製部署給你的 `/exec` 網址。用瀏覽器打開它，應該看到
+`{"ok":true,"service":"kobo-highlights-inbox"}`；看到 Google 登入頁
+代表存取權沒設成「所有人」。
+
+### 第 3 步：用產生器生成 config.json
+
+打開 [config.json 產生器](https://harryyikhchan.github.io/kobo-highlights-autosync/)，
+貼上第 2 步的網址，按「生成」。把生成的 secret 貼進 Apps Script
+「專案設定 → 指令碼屬性」，名稱 `UPLOAD_SECRET`；然後下載
+`config.json`。產生器全部在你的瀏覽器本機運作，不會把網址或
+secret 傳到任何伺服器，你不用手改 JSON，也不用自己想 secret。
+
+### 第 4 步：USB 複製檔案，重新開機
 
 1. **先備份**：USB 連接 Kobo，把整個 `.kobo` 和 `.adds` 資料夾
    複製到電腦。
-2. 從 [NickelMenu Qt6 fork releases](https://github.com/nicoverbruggen/NickelMenu/releases)
-   下載對應 firmware 6.1.286258 的 `Kobo.tgz`。
-3. 把 `Kobo.tgz` 放進 Kobo 的 `.kobo/` 資料夾，退出裝置，
-   等它重新開機，確認選單出現 NickelMenu。
+2. 下載 [最新 release](https://github.com/harryyikhchan/kobo-highlights-autosync/releases)
+   的 zip，解壓。把第 3 步的 `config.json` 放進
+   `COPY-TO-KOBO-ROOT/.adds/kobo-sync/`。
+3. 把 `COPY-TO-KOBO-ROOT/` 裡的 `.adds` 和 `.kobo` 兩個資料夾複製到
+   Kobo 根目錄，選擇**合併**（不要覆蓋原有內容）。這一步同時裝好
+   同步程式、選單項目和自動同步插件（`.kobo/Kobo.tgz`）。
+4. 如果還沒裝 NickelMenu：從
+   [NickelMenu Qt6 fork releases](https://github.com/nicoverbruggen/NickelMenu/releases)
+   下載對應 firmware 6.1.286258 的 `Kobo.tgz`，放進 Kobo 的
+   `.kobo/`，退出裝置等它重新開機。注意它和第 3 小步的
+   `Kobo.tgz` 是兩個不同檔案、名字相同，要分兩次安裝、中間重啟一次；
+   官方 4.x 版的 `KoboRoot.tgz` 不要裝。
+5. 退出裝置，等重新開機。開機後等約 2 分鐘，看主選單
+   **Sync Status**，紀錄應出現 `autosync: autosync active`。
+   在書裡按 **Sync Highlights** 可手動同步一次（第一次會上傳所有
+   既有劃線）；之後連上 Wi-Fi 就會自動同步。打開你的 Google
+   Sheet，「Inbox」分頁應該出現劃線列。
 
-> 注意：本 repo 的 `device/Kobo.tgz` 是自動同步插件，和
-> NickelMenu 的 `Kobo.tgz` 是兩個不同檔案，名字相同但不要搞混，
-> 要分兩次安裝。
+## 附錄：手動建立 Sheet（範本連結未就緒時）
 
-### 第三步：安裝同步程式
-
-1. USB 連接 Kobo，把本 repo `device/` 裡的 `.adds` 資料夾複製到
-   Kobo 根目錄，選擇**合併**（不要覆蓋你原有的 `.adds` 內容）。
-   這會加入：
-   - `.adds/kobo-sync/`（同步程式、`run.sh`、設定範例）
-   - `.adds/nm/kobo-sync`（NickelMenu 選單項目）
-2. 打開 `.adds/kobo-sync/config.example.json`，複製成
-   `config.json`，填入：
-   - `endpoint_url`：第一步的 `/exec` 網址
-   - `upload_secret`：第一步你自己設的 secret
-3. 退出裝置。在書裡打開選單，按 **Sync Highlights**。
-   第一次會上傳所有既有劃線。
-4. 打開你的 Google Sheet，應該看到「Inbox」分頁出現劃線列。
-   主選單的 **Sync Status** 會顯示最近的同步紀錄。
-
-### 第四步：開啟自動同步
-
-1. 把本 repo 的 `device/Kobo.tgz`（自動同步插件）放進 Kobo 的
-   `.kobo/` 資料夾，退出裝置，等它重新開機。
-2. `.adds/kobo-sync/auto.enabled` 這個檔案存在就代表自動同步
-   已開啟（repo 裡預設附上）。
-3. 驗證：開機後等約 2 分鐘，看 **Sync Status**，紀錄應出現
-   `autosync: autosync active`。之後劃一條新線，闔上書或讓裝置
-   睡眠再喚醒，幾分鐘內應該自動同步，不用按任何東西。
+1. 建立一個 Google Sheet，例如取名「Kobo Highlights Inbox」。
+2. 「擴充功能 → Apps Script」，把編輯器裡的程式碼換成
+   [`apps-script/Code.gs`](apps-script/Code.gs)。
+3. 之後接上面第 2 步部署、第 3 步產生器（secret 由產生器生成，
+   不用自己想）。
 
 ## 之後怎麼整理進 Notion？
 
@@ -135,7 +132,7 @@ Sheet inbox 是這個工具的終點。每一列是一條劃線，包含書名�
 
 Kobo 的 firmware 更新可能會清除 NickelMenu 和自動同步插件，
 `.adds` 內容也可能被清掉。更新後如果同步停了，先確認 NickelMenu
-還在，再重做第三、四步；設定和 secret 可能需要重新填。
+還在，再重做第 4 步；設定和 secret 可能需要重新填。
 本工具不會阻擋或修改 firmware 更新。
 
 ## 疑難排解
@@ -224,70 +221,65 @@ GitHub: <https://github.com/harryyikhchan/kobo-highlights-autosync>
   Wi-Fi on.
 - All the source code is in this repo. Read it before you install.
 
-## Installation
+## Installation (4 steps)
 
-### Step 1: Create your own Sheet inbox (about 5 minutes)
+### Step 1: Copy the template Sheet
 
-1. Create a Google Sheet, e.g. named "Kobo Highlights Inbox".
-2. Menu "Extensions → Apps Script", and replace the code in the
-   editor with [`apps-script/Code.gs`](apps-script/Code.gs) from
-   this repo.
-3. On the left, "Project Settings → Script Properties", add a
-   property: `UPLOAD_SECRET` = a long random string you make up
-   (this is the upload-only secret; don't put it in the code and
-   don't share it with anyone).
-4. "Deploy → New deployment → Web app":
-   - Execute as: **Me**
-   - Who has access: **Anyone**
-5. Copy the `/exec` URL the deployment gives you; you'll need it in
-   the next steps.
-6. Open that URL in a browser. You should see
-   `{"ok":true,"service":"kobo-highlights-inbox"}`.
-   If you see a Google sign-in page instead, the access setting in
-   step 4 wasn't set to "Anyone".
+Open the template copy link: **TEMPLATE_COPY_LINK** (template coming
+soon; until the link appears, create the Sheet manually using the
+appendix below). Click "Make a copy" and your own Google Drive gets
+a Sheet with the Apps Script already attached.
 
-### Step 2: Install NickelMenu (Qt6 fork)
+### Step 2: Deploy and copy the URL
+
+In your copied Sheet: "Extensions → Apps Script → Deploy → New
+deployment → Web app", execute as **Me**, who has access **Anyone**.
+Copy the `/exec` URL. Open it in a browser; you should see
+`{"ok":true,"service":"kobo-highlights-inbox"}`. A Google sign-in
+page means access wasn't set to "Anyone".
+
+### Step 3: Generate config.json
+
+Open the [config.json generator](https://harryyikhchan.github.io/kobo-highlights-autosync/),
+paste the URL from step 2, and click "Generate". Paste the generated
+secret into Apps Script "Project Settings → Script Properties" as
+`UPLOAD_SECRET`, then download `config.json`. The generator runs
+entirely in your browser and never sends your URL or secret to any
+server — no hand-editing JSON, no inventing your own secret.
+
+### Step 4: Copy files over USB and reboot
 
 1. **Back up first**: connect the Kobo over USB and copy the entire
    `.kobo` and `.adds` folders to your computer.
-2. From the [NickelMenu Qt6 fork releases](https://github.com/nicoverbruggen/NickelMenu/releases),
-   download the `Kobo.tgz` that matches firmware 6.1.286258.
-3. Put `Kobo.tgz` in the Kobo's `.kobo/` folder, eject the device,
-   wait for it to reboot, and confirm NickelMenu appears in the menu.
+2. Download the zip from the
+   [latest release](https://github.com/harryyikhchan/kobo-highlights-autosync/releases)
+   and unzip it. Put the `config.json` from step 3 into
+   `COPY-TO-KOBO-ROOT/.adds/kobo-sync/`.
+3. Copy the `.adds` and `.kobo` folders from `COPY-TO-KOBO-ROOT/` to
+   the root of the Kobo, choosing **merge** (don't overwrite what's
+   already there). This installs the sync program, the menu items,
+   and the autosync plugin (`.kobo/Kobo.tgz`) in one copy.
+4. If NickelMenu isn't installed yet: download the `Kobo.tgz` for
+   firmware 6.1.286258 from the
+   [NickelMenu Qt6 fork releases](https://github.com/nicoverbruggen/NickelMenu/releases),
+   put it in the Kobo's `.kobo/`, eject, and let it reboot. Note it
+   is a different file from the `Kobo.tgz` in sub-step 3 — same name,
+   two separate installs with a reboot between them. Do not install
+   the official 4.x `KoboRoot.tgz`.
+5. Eject and let the Kobo reboot. Wait about 2 minutes after boot,
+   then check **Sync Status** in the main menu — the log should
+   contain `autosync: autosync active`. Tap **Sync Highlights**
+   inside a book for a manual sync (the first run uploads all
+   existing highlights); after that it syncs on its own over Wi-Fi.
+   Highlight rows should appear in the "Inbox" tab of your Sheet.
 
-> Note: this repo's `device/Kobo.tgz` is the autosync plugin. It is
-> a different file from NickelMenu's `Kobo.tgz` — same name, don't
-> mix them up. They are installed in two separate passes.
+## Appendix: Create the Sheet manually (until the template link is ready)
 
-### Step 3: Install the sync program
-
-1. Connect the Kobo over USB and copy the `.adds` folder from this
-   repo's `device/` to the root of the Kobo, choosing **merge**
-   (don't overwrite what's already in your `.adds`). This adds:
-   - `.adds/kobo-sync/` (the sync program, `run.sh`, config example)
-   - `.adds/nm/kobo-sync` (the NickelMenu menu items)
-2. Open `.adds/kobo-sync/config.example.json`, copy it to
-   `config.json`, and fill in:
-   - `endpoint_url`: the `/exec` URL from step 1
-   - `upload_secret`: the secret you set in step 1
-3. Eject the device. Open the menu inside a book and tap
-   **Sync Highlights**. The first run uploads all your existing
-   highlights.
-4. Open your Google Sheet; highlight rows should appear in the
-   "Inbox" tab. **Sync Status** in the main menu shows the most
-   recent sync log.
-
-### Step 4: Turn on autosync
-
-1. Put this repo's `device/Kobo.tgz` (the autosync plugin) in the
-   Kobo's `.kobo/` folder, eject, and wait for the reboot.
-2. The presence of `.adds/kobo-sync/auto.enabled` means autosync is
-   on (it's included by default).
-3. Verify: wait about 2 minutes after boot, then check
-   **Sync Status** — the log should contain
-   `autosync: autosync active`. After that, highlight something new,
-   close the book or let the device sleep and wake it, and it should
-   sync on its own within a few minutes, no tapping required.
+1. Create a Google Sheet, e.g. named "Kobo Highlights Inbox".
+2. "Extensions → Apps Script", and replace the editor code with
+   [`apps-script/Code.gs`](apps-script/Code.gs).
+3. Continue with step 2 (deploy) and step 3 (generator) above — the
+   generator makes the secret for you.
 
 ## How do I get highlights into Notion afterwards?
 
@@ -322,8 +314,7 @@ isn't guaranteed to fit your Notion structure.
 
 A Kobo firmware update may wipe NickelMenu and the autosync plugin,
 and may clear the contents of `.adds` too. If syncing stops after an
-update, first check that NickelMenu is still there, then redo steps
-3 and 4; you may need to re-enter the config and secret. This tool
+update, first check that NickelMenu is still there, then redo step 4; you may need to re-enter the config and secret. This tool
 does not block or modify firmware updates.
 
 ## Troubleshooting
