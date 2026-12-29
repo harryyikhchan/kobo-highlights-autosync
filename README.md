@@ -1,5 +1,7 @@
 # Kobo 劃線自動同步（Kobo Highlights Autosync）
 
+繁體中文 | [English](README.en.md)
+
 在 Kobo 劃下的重點，以前從來沒有再看過。這個小插件讓 Kobo 連上
 Wi-Fi 時，自動把劃線和筆記送進你自己的 Google Sheet，不用插線，
 也不用記得按什麼。
