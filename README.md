@@ -93,6 +93,11 @@ GitHub：<https://github.com/harryyikhchan/kobo-highlights-autosync>
 
 ### 第 3 步：USB 複製檔案，重新開機
 
+> `.adds` 和 `.kobo` 是隱藏資料夾（名稱以 `.` 開頭），預設看不到。
+> **Mac**：在 Finder 按 `Cmd + Shift + .` 顯示隱藏檔案（再按一次隱藏）。
+> **Windows**：在檔案總管「檢視」→「顯示」→ 勾選「隱藏的項目」
+> （Windows 10：「檢視」→ 勾選「隱藏的項目」）。
+
 1. **先備份**：USB 連接 Kobo，把整個 `.kobo` 和 `.adds` 資料夾
    複製到電腦。
 2. 下載 [最新 release](https://github.com/harryyikhchan/kobo-highlights-autosync/releases)
@@ -361,6 +366,13 @@ can't be shown again (if you lose it, run `resetSecret()`).
 > inventing one — prefer it.
 
 ### Step 3: Copy files over USB and reboot
+
+> `.adds` and `.kobo` are hidden folders (names starting with `.`),
+> so you won't see them by default.
+> **Mac**: in Finder, press `Cmd + Shift + .` to show hidden files
+> (press again to hide).
+> **Windows**: in File Explorer, View → Show → tick "Hidden items"
+> (Windows 10: View → tick "Hidden items").
 
 1. **Back up first**: connect the Kobo over USB and copy the entire
    `.kobo` and `.adds` folders to your computer.
