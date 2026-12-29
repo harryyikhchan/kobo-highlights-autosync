@@ -21,11 +21,12 @@
 
 <section id="zh">
 <h1>Kobo 劃線自動同步 — config.json 產生器</h1>
+<p class="note"><strong>這是替代方法。</strong>建議優先用 README 第 2 步的 <code>setup()</code>：secret 在 Google 伺服器生成、只儲存 hash，不用人手搬運。這個產生器保留給偏好手動設定的人。</p>
 <p class="note"><strong>全部在本機瀏覽器完成。</strong>這一頁不會把你的網址或
 secret 傳到任何伺服器（沒有任何網路請求）。secret 用瀏覽器的
 <code>crypto.getRandomValues</code> 隨機生成。</p>
 <ol>
-<li>先完成 README 第 1–2 步，拿到 Apps Script 的 <code>/exec</code> 網址。</li>
+<li>先完成 README 第 1 步複製範本、第 2 步部署，拿到 Apps Script 的 <code>/exec</code> 網址（不要執行 setup，否則會和這裡生成的 secret 衝突）。</li>
 <li>把網址貼在下面，按「生成」。</li>
 <li>把生成的 secret 貼進 Apps Script「專案設定 → 指令碼屬性」，
 名稱 <code>UPLOAD_SECRET</code>。</li>
@@ -49,12 +50,13 @@ secret 傳到任何伺服器（沒有任何網路請求）。secret 用瀏覽器
 
 <section id="en" hidden>
 <h1>Kobo Highlights Autosync — config.json generator</h1>
+<p class="note"><strong>This is the alternative method.</strong> Prefer <code>setup()</code> in step 2 of the README: the secret is generated on Google's server, only its hash is stored, and nothing is carried by hand. This generator remains for people who prefer manual setup.</p>
 <p class="note"><strong>Everything runs locally in your browser.</strong>
 This page never sends your URL or secret to any server (it makes no
 network requests at all). The secret is generated with the browser's
 <code>crypto.getRandomValues</code>.</p>
 <ol>
-<li>Finish steps 1–2 of the README and get your Apps Script
+<li>Copy the template (README step 1) and deploy (step 2) to get your Apps Script
 <code>/exec</code> URL.</li>
 <li>Paste the URL below and click "Generate".</li>
 <li>Paste the generated secret into Apps Script "Project Settings →
