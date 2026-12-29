@@ -52,8 +52,7 @@ GitHub：<https://github.com/harryyikhchan/kobo-highlights-autosync>
 
 ### 第 1 步：複製範本 Sheet
 
-打開範本複製連結：**TEMPLATE_COPY_LINK**（範本準備中；在連結出現前，
-請用附錄的手動方法建立 Sheet）。按「複製」，你自己的 Google Drive
+打開[範本複製連結](https://docs.google.com/spreadsheets/d/11N10W3VS2MokVDIXKHPHGY6_YXGPvmSrkVMPa2oYl2I/copy)。按「複製」，你自己的 Google Drive
 就會多一份連 Apps Script 一起複製好的 Sheet。
 
 ### 第 2 步：部署，複製網址
@@ -225,9 +224,7 @@ GitHub: <https://github.com/harryyikhchan/kobo-highlights-autosync>
 
 ### Step 1: Copy the template Sheet
 
-Open the template copy link: **TEMPLATE_COPY_LINK** (template coming
-soon; until the link appears, create the Sheet manually using the
-appendix below). Click "Make a copy" and your own Google Drive gets
+Open the [template copy link](https://docs.google.com/spreadsheets/d/11N10W3VS2MokVDIXKHPHGY6_YXGPvmSrkVMPa2oYl2I/copy). Click "Make a copy" and your own Google Drive gets
 a Sheet with the Apps Script already attached.
 
 ### Step 2: Deploy and copy the URL
