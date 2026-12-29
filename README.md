@@ -101,7 +101,9 @@ GitHub：<https://github.com/harryyikhchan/kobo-highlights-autosync>
 1. **先備份**：USB 連接 Kobo，把整個 `.kobo` 和 `.adds` 資料夾
    複製到電腦。
 2. 下載 [最新 release](https://github.com/harryyikhchan/kobo-highlights-autosync/releases)
-   的 zip，解壓。把第 2 步的 `config.json` 放進
+   的 zip，解壓。裡面的 `COPY-TO-KOBO-ROOT/` 資料夾就是要複製到
+   Kobo 根目錄的內容（`.adds` 和 `.kobo` 已按正確位置排好）。
+   把第 2 步的 `config.json` 放進
    `COPY-TO-KOBO-ROOT/.adds/kobo-sync/`。
 3. 把 `COPY-TO-KOBO-ROOT/` 裡的 `.adds` 和 `.kobo` 兩個資料夾複製到
    Kobo 根目錄，選擇**合併**（不要覆蓋原有內容）。這一步同時裝好
@@ -378,7 +380,9 @@ can't be shown again (if you lose it, run `resetSecret()`).
    `.kobo` and `.adds` folders to your computer.
 2. Download the zip from the
    [latest release](https://github.com/harryyikhchan/kobo-highlights-autosync/releases)
-   and unzip it. Put the `config.json` from step 2 into
+   and unzip it. The `COPY-TO-KOBO-ROOT/` folder inside is exactly
+   what goes onto the Kobo root (`.adds` and `.kobo` already laid
+   out in the right places). Put the `config.json` from step 2 into
    `COPY-TO-KOBO-ROOT/.adds/kobo-sync/`.
 3. Copy the `.adds` and `.kobo` folders from `COPY-TO-KOBO-ROOT/` to
    the root of the Kobo, choosing **merge** (don't overwrite what's
